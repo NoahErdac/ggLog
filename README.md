@@ -1,0 +1,2 @@
+# ggLog
+Lightweight videogame logger
