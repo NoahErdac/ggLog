@@ -9,6 +9,9 @@ on:
 jobs:
   test-and-coverage:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: playlog-api
     strategy:
       matrix:
         python-version: ["3.11", "3.12"]
@@ -36,4 +39,4 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: html-coverage-report
-        path: htmlcov/
+        path: playlog-api/htmlcov/
