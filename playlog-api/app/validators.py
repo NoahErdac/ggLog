@@ -1,6 +1,7 @@
 """
 Domain validators and state-machine rules for PlayLog API.
 """
+import math
 
 VALID_STATUSES = {"backlog", "playing", "played"}
 
@@ -70,12 +71,14 @@ def validate_status(status) -> str:
 def validate_hours(hours) -> float:
     """
     Validates play duration in hours.
-    EP/BVA rules: Must be numeric (int/float, not bool), 0.0 <= hours <= 10000.0.
+    EP/BVA rules: Must be a finite numeric value (int/float, not bool), 0.0 <= hours <= 10000.0.
     """
     if isinstance(hours, bool) or not isinstance(hours, (int, float)):
         raise ValidationError("hours_played must be a number.", 422)
 
     hours_val = float(hours)
+    if not math.isfinite(hours_val):
+        raise ValidationError("hours_played must be a finite number.", 422)
     if hours_val < 0.0:
         raise ValidationError("hours_played cannot be negative.", 422)
     if hours_val > 10000.0:
@@ -83,21 +86,21 @@ def validate_hours(hours) -> float:
 
     return round(hours_val, 2)
 
-
 def validate_rating(rating) -> float:
     """
     Validates game completion rating.
-    EP/BVA rules: Must be numeric (int/float, not bool), 1.0 <= rating <= 10.0.
+    EP/BVA rules: Must be a finite numeric value (int/float, not bool), 1.0 <= rating <= 10.0.
     """
     if isinstance(rating, bool) or not isinstance(rating, (int, float)):
         raise ValidationError("rating must be a number.", 422)
 
     rating_val = float(rating)
+    if not math.isfinite(rating_val):
+        raise ValidationError("rating must be a finite number.", 422)
     if rating_val < 1.0 or rating_val > 10.0:
         raise ValidationError("rating must be between 1.0 and 10.0.", 422)
 
     return round(rating_val, 2)
-
 
 def validate_state_transition(
     current_status: str,

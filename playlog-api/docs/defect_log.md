@@ -1,0 +1,10 @@
+# Finalized `docs/defect_log.md`
+
+# ggLog API — Defect Log
+
+| Defect ID | Week Found | Severity | Component | Description | Reproduction / Regression Test | Resolution |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **DEF-001** | Week 7 | Medium | `app/validators.py` | Python `isinstance(True, (int, float))` evaluates to `True` because `bool` subclasses `int`, permitting `rating=True` (`1.0`) and `hours_played=False` (`0.0`). | `tests/unit/test_regressions.py::test_regression_def_001_boolean_rejected_for_numeric_fields` | Added explicit `if isinstance(val, bool): raise ValidationError(..., 422)` guard before numeric conversion. |
+| **DEF-002** | Week 8 | Medium | `app/services.py` | Replaying a completed game (`played` -> `playing`) left stale `hours_played`, `rating`, and `completed_at` values persisted in SQLite. | `tests/unit/test_regressions.py::test_regression_def_002_replay_clears_previous_completion_metrics` | Updated SQL `UPDATE` statement for non-`played` targets to explicitly reset `hours_played = NULL, rating = NULL, completed_at = NULL`. |
+| **DEF-003** | Week 10 | High | `app/validators.py` | Non-finite floats (`float("nan")`, `float("inf")`, `float("-inf")`) bypassed `<` and `>` boundary checks (`NaN < 1.0` and `NaN > 10.0` both evaluate to `False`), risking corrupt `/stats` aggregations. | `tests/unit/test_regressions.py::test_regression_def_003_non_finite_floats_rejected` | Added `math.isfinite()` validation in `validate_hours()` and `validate_rating()`, returning HTTP `422`. |
+| **DEF-004** | Week 11 | Medium | `app/__init__.py` | Generic `@app.errorhandler(Exception)` intercepted Werkzeug `HTTPException` errors, converting `404 Not Found` (unknown routes) and `405 Method Not Allowed` into `500 Internal Server Error`. | `tests/unit/test_regressions.py::test_regression_def_004_http_exceptions_preserve_4xx_codes` | Registered a dedicated `@app.errorhandler(HTTPException)` returning `jsonify({"error": err.description}), err.code`. |

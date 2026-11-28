@@ -3,6 +3,7 @@ Flask Application Factory and centralized error handling.
 """
 
 from flask import Flask, jsonify
+from werkzeug.exceptions import HTTPException
 from app.models import close_db, get_db, init_db
 from app.routes import api_bp
 from app.services import NotFoundError
@@ -26,6 +27,10 @@ def create_app(test_config: dict | None = None) -> Flask:
     @app.errorhandler(NotFoundError)
     def handle_not_found_error(err: NotFoundError):
         return jsonify({"error": err.message}), err.status_code
+
+    @app.errorhandler(HTTPException)
+    def handle_http_exception(err: HTTPException):
+        return jsonify({"error": err.description}), err.code
 
     @app.errorhandler(Exception)
     def handle_unexpected_error(err: Exception):
